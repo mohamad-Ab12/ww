@@ -1,0 +1,1027 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mohamad system</title>
+  <style>
+    :root{
+      --bg:#0f172a; /* slate-900 */
+      --panel:#111827; /* gray-900 */
+      --muted:#1f2937; /* gray-800 */
+      --soft:#374151; /* gray-700 */
+      --text:#e5e7eb; /* gray-200 */
+      --accent:#22c55e; /* green-500 */
+      --accent-2:#3b82f6; /* blue-500 */
+      --warn:#ef4444; /* red-500 */
+      --yellow:#f59e0b; /* amber-500 */
+      --shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(160deg,var(--bg),#0b1225);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial}
+    .layout{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+    aside{background:linear-gradient(180deg,var(--panel),#0b1225);border-inline-end:1px solid #182135;position:sticky;top:0;height:100vh}
+    .brand{display:flex;align-items:center;gap:.6rem;padding:18px 16px;border-bottom:1px solid #182135}
+    .brand .logo{width:38px;height:38px;border-radius:14px;background:conic-gradient(from 210deg,#3b82f6,#22c55e,#f59e0b,#3b82f6);box-shadow:inset 0 0 14px #0006}
+    .brand h1{font-size:1.05rem;margin:0;letter-spacing:.3px}
+    .nav{padding:10px}
+    .nav button{width:100%;text-align:left;display:flex;align-items:center;gap:.6rem;border:0;background:transparent;color:var(--text);padding:12px 14px;border-radius:12px;font-weight:600;cursor:pointer}
+    .nav button:hover{background:#172038}
+    .nav button.active{background:#12204b;outline:2px solid #1e3a8a}
+    main{padding:24px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+    .pill{background:#101b31;border:1px solid #1c2a4d;border-radius:999px;padding:8px 14px;display:inline-flex;gap:10px;align-items:center}
+    .grid{display:grid;gap:16px}
+    .grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .card{background:linear-gradient(180deg,#0c1530,#0a132a);border:1px solid #1c2a4d;border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+    .card h3{margin:0 0 8px;font-size:.95rem;color:#c7d2fe}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    input,select{background:#0b1430;border:1px solid #1c2a4d;border-radius:12px;padding:10px 12px;color:var(--text);outline:0}
+    input::placeholder{color:#94a3b8}
+    .btn{border:0;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer}
+    .btn.primary{background:linear-gradient(180deg,#2563eb,#1d4ed8);color:white}
+    .btn.success{background:linear-gradient(180deg,#16a34a,#15803d);color:white}
+    .btn.warn{background:linear-gradient(180deg,#ef4444,#b91c1c);color:white}
+    .btn.ghost{background:#0d1a34;border:1px solid #1c2a4d;color:#cbd5e1}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px;border-bottom:1px dashed #1e293b;text-align:left}
+    th{color:#93c5fd}
+    .tag{padding:4px 8px;border-radius:999px;border:1px solid #26427a;background:#0f1f41;color:#bfdbfe;font-size:.8rem}
+    .red{color:#fecaca}
+    .status-expired{background:#2a0a0a;border-color:#7f1d1d;color:#fecaca}
+    .status-no-plan{background:#4d1c1c;border-color:#7f1d1d;color:#ffdddd}
+    .status-ok{background:#0a2a19;border-color:#14532d;color:#bbf7d0}
+    .hidden{display:none!important}
+    .spacer{height:8px}
+    .mono{font-family: ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+    .small{font-size:.85rem;color:#cbd5e1}
+    .right{float:right}
+    .left{float:left}
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:none}
+    .mobile-only{display:none}
+    @media (max-width: 1024px){
+      .layout{grid-template-columns:1fr}
+      aside{position:fixed;inset:0 auto 0 0;width:260px;transform:translateX(-100%);transition:transform .25s ease;z-index:50}
+      body.drawer-open aside{transform:translateX(0)}
+      body.drawer-open .overlay{display:block}
+      main{padding:16px}
+      .grid.cols-3,.grid.cols-2{grid-template-columns:1fr}
+      table{display:block;overflow-x:auto}
+      th,td{white-space:nowrap}
+      .mobile-only{display:inline-flex}
+    }
+    /* Login overlay */
+    .login-screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#0c1530,#0a132a);z-index:100}
+    .login-card{max-width:380px;width:92vw}
+    .login-card h3{margin-bottom:10px}
+    .login-card .row{margin-top:8px}
+  </style>
+</head>
+<body>
+  <div id="loginScreen" class="login-screen hidden">
+    <div class="login-card card">
+      <h3 id="loginTitle">AB System Login</h3>
+      <div id="loginSetup" class="hidden">
+        <div class="small">Create an admin password (min 4 characters)</div>
+        <div class="row"><input id="newPass" type="password" placeholder="New password"></div>
+        <div class="row"><input id="confirmPass" type="password" placeholder="Confirm password"></div>
+        <div class="row"><button class="btn success" id="setPassBtn">Set Password</button></div>
+      </div>
+      <div id="loginForm">
+        <div class="row"><input id="loginPass" type="password" placeholder="Password"></div>
+        <div class="row"><button class="btn primary" id="loginBtn">Login</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="layout">
+    <aside>
+      <div class="brand">
+        <h1> <span>&#127947;&#127997;</span>AB System</h1>
+      </div>
+      <div class="nav">
+        <button data-view="dashboard" class="active">📊 Dashboard</button>
+        <button data-view="clients">👥 Clients</button>
+        <button data-view="gym">🏋️ Gym</button>
+        <button data-view="pos">🧾 POS</button>
+        <button data-view="reports">📑 Reports</button>
+        <button data-view="settings">⚙️ Settings</button>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div class="pill" id="datePill">📅 <span id="todayLabel"></span></div>
+        <div class="row">
+          <button class="btn ghost mobile-only" id="navToggle">☰ Menu</button>
+          <button class="btn ghost" id="usdBtn">$ USD</button>
+          <button class="btn ghost" id="lbpBtn">LBP</button>
+          <button class="btn warn" id="logoutBtn">Logout</button>
+        </div>
+      </div>
+
+      <!-- DASHBOARD -->
+      <section id="view-dashboard" class="grid cols-3">
+        <div class="card">
+          <h3>Package Sales (USD)</h3>
+          <div class="mono" id="dashPackageUSD" style="font-size:2rem">$0.00</div>
+          <div class="small">Today's new subscriptions</div>
+        </div>
+        <div class="card">
+          <h3>POS Sales (LBP)</h3>
+          <div class="mono" id="dashPosLBP" style="font-size:2rem">0 LBP</div>
+          <div class="small">Today's item sales</div>
+        </div>
+        <div class="card">
+          <h3>FX Rate</h3>
+          <div class="row">
+            <input id="fxInput" type="number" step="1" placeholder="LBP per 1 USD">
+            <button class="btn primary" id="saveFx">Save</button>
+          </div>
+          <div class="small">Current: <span id="fxNow">—</span></div>
+        </div>
+        <div class="card" style="grid-column:1/-1">
+          <h3>Latest Sales (Today)</h3>
+          <table>
+            <thead><tr><th>#</th><th>Type</th><th>Item / Package</th><th>Qty</th><th>Amount</th><th>Time</th></tr></thead>
+            <tbody id="todaySalesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- CLIENTS -->
+      <section id="view-clients" class="hidden">
+        <div class="grid cols-2">
+          <div class="card">
+            <h3>➕ Add New Client</h3>
+            <div class="row">
+              <input id="cFirst" placeholder="First Name">
+              <input id="cLast" placeholder="Family Name">
+              <input id="cPhone" placeholder="Phone">
+              <button class="btn success" id="addClientBtn">Add</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Clients Total</h3>
+            <div class="mono" id="clientsTotal" style="font-size:2rem">0</div>
+            <div class="small">Current saved clients</div>
+          </div>
+        </div>
+        <div class="spacer"></div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between">
+            <h3>Clients</h3>
+            <input id="clientSearch" placeholder="Search by name or phone…">
+          </div>
+          <table>
+            <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Membership Ends</th><th>Status</th></tr></thead>
+            <tbody id="clientsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- GYM -->
+      <section id="view-gym" class="hidden">
+        <div class="grid cols-3">
+          <div class="card">
+            <h3>Assign Monthly Package</h3>
+            <div class="row">
+              <div style="position:relative; width:100%;">
+                <input id="gymClientSearch" placeholder="Search for client...">
+                <div id="gymClientSearchResults" style="position:absolute; top:100%; left:0; right:0; background:var(--panel); border:1px solid #1c2a4d; border-radius:12px; max-height:150px; overflow-y:auto; z-index:10;"></div>
+              </div>
+              <input type="hidden" id="selectedGymClientId">
+              <select id="gymPackage"></select>
+            </div>
+            <div class="row">
+              <button class="btn primary" id="assignPackBtn">Assign 30 days</button>
+            </div>
+           
+          </div>
+          <div class="card">
+            <h3>Attendance (Today)</h3>
+            <div class="row">
+              <div style="position:relative; width:100%;">
+                <input id="attendClientSearch" placeholder="Search for client...">
+                <div id="attendClientSearchResults" style="position:absolute; top:100%; left:0; right:0; background:var(--panel); border:1px solid #1c2a4d; border-radius:12px; max-height:150px; overflow-y:auto; z-index:10;"></div>
+              </div>
+              <input type="hidden" id="selectedAttendClientId">
+              <!-- Mark Enter removed -->
+            </div>
+            <div class="small">Daily log resets each day.</div>
+          </div>
+          <div class="card">
+            <h3>Today Page</h3>
+            <div id="todayName" class="mono"></div>
+          </div>
+        </div>
+        <div class="spacer"></div>
+        <div class="card">
+          <h3>Subscriptions <span id="searchedClientName" style="font-weight:normal; color:#888"></span></h3>
+          <table>
+            <thead><tr><th>#</th><th>Time</th><th>Client</th><th>Package</th><th>Start</th><th>End</th><th>Status</th><th></th></tr></thead>
+            <tbody id="subsBody"></tbody>
+          </table>
+        </div>
+        <div class="spacer"></div>
+        <div class="card" id="clientDetailsCard" style="display:none;">
+          <h3>Client Details</h3>
+          <div id="clientDetailsContent"></div>
+          <div id="packageAssignSection" style="display:none; margin-top: 10px;">
+            <h4>Assign Package</h4>
+            <div class="row">
+              <select id="quickPackageSelect"></select>
+              <button class="btn primary" id="quickAssignBtn">Assign 30 days</button>
+            </div>
+          </div>
+          <div id="refundSection" style="display:none; margin-top:10px;">
+            <button class="btn warn" id="refundActiveBtn">Refund Active Package</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- POS -->
+      <section id="view-pos" class="hidden">
+        <div class="grid cols-2">
+          <div class="card">
+            <h3>Sell Item</h3>
+            <div class="row">
+              <select id="posItem"></select>
+              <input id="posQty" type="number" min="1" value="1">
+            </div>
+            <div class="row">
+              <button class="btn primary" id="sellBtn">Add to Sale</button>
+              <button class="btn ghost" id="refundToggle">Refund: OFF</button>
+              <div class="pill">Stock: <span id="stockView">—</span></div>
+            </div>
+            <div class="small">Prices shown in selected currency (USD / LBP). Stock auto-decreases.</div>
+          </div>
+          <div class="card">
+            <h3>Current Cart</h3>
+            <table>
+              <thead><tr><th>Item</th><th>Qty</th><th>Unit</th><th>Total</th><th></th></tr></thead>
+              <tbody id="cartBody"></tbody>
+            </table>
+            <div class="row" style="justify-content:space-between;margin-top:10px">
+              <div class="mono" id="cartTotal">$0.00</div>
+              <button class="btn success" id="checkoutBtn">Checkout</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+      <section id="view-reports" class="hidden">
+        <div class="grid cols-3">
+          <div class="card">
+            <h3>By Day</h3>
+            <table>
+              <thead><tr><th>Date</th><th>Total USD</th><th>Total LBP</th></tr></thead>
+              <tbody id="repDaily"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h3>By Month</h3>
+            <table>
+              <thead><tr><th>Month</th><th>Total USD</th><th>Total LBP</th></tr></thead>
+              <tbody id="repMonthly"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h3>By Year</h3>
+            <table>
+              <thead><tr><th>Year</th><th>Total USD</th><th>Total LBP</th></tr></thead>
+              <tbody id="repYearly"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="view-settings" class="hidden">
+        <div class="grid cols-2">
+          <div class="card">
+            <h3>New Item</h3>
+            <div class="row">
+              <input id="itemName" placeholder="Item name (e.g., Water 0.5L)">
+              <input id="itemPriceLBP" type="number" step="1" placeholder="Price LBP">
+              <input id="itemStock" type="number" step="1" placeholder="Stock">
+              <button class="btn success" id="addItemBtn">Add Item</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>New Package</h3>
+            <div class="row">
+              <input id="packName" placeholder="Package name (e.g., Monthly Gym)">
+              <input id="packPrice" type="number" step="0.01" placeholder="Price">
+              <select id="packCurrency"><option value="USD">USD</option><option value="LBP">LBP</option></select>
+              <button class="btn success" id="addPackBtn">Add Package</button>
+            </div>
+            <div class="row">
+              <input id="packStart" type="date" placeholder="Start">
+              <input id="packEnd" type="date" placeholder="End">
+            </div>
+            <div class="small"></div>
+          </div>
+          <div class="card">
+            <h3>Refund Subscription</h3>
+            <div class="row">
+              <div style="position:relative; width:100%;">
+                <input id="refundClientSearch" placeholder="Search client by name or phone...">
+                <div id="refundClientSearchResults" style="position:absolute; top:100%; left:0; right:0; background:var(--panel); border:1px solid #1c2a4d; border-radius:12px; max-height:150px; overflow-y:auto; z-index:10;"></div>
+              </div>
+              <input type="hidden" id="selectedRefundClientId">
+              <button class="btn warn" id="refundDoBtn">Refund Active Package</button>
+            </div>
+            <div class="small" id="refundStatus"></div>
+          </div>
+        </div>
+        <div class="spacer"></div>
+        <div class="card">
+          <h3>Items</h3>
+          <table>
+            <thead><tr><th>#</th><th>Name</th><th>Price LBP</th><th>Stock</th><th></th></tr></thead>
+            <tbody id="itemsBody"></tbody>
+          </table>
+        </div>
+        <div class="spacer"></div>
+        <div class="card">
+          <h3>Packages</h3>
+          <table>
+            <thead><tr><th>#</th><th>Name</th><th>Price</th><th>Currency</th><th>Start</th><th>End</th><th></th></tr></thead>
+            <tbody id="packsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+  <div id="overlay" class="overlay hidden"></div>
+
+  <script>
+    // ---------- Utilities & Storage ----------
+    const $ = (sel)=>document.querySelector(sel);
+    const $$ = (sel)=>Array.from(document.querySelectorAll(sel));
+    const fmtUSD = (n)=>`$${Number(n||0).toFixed(2)}`;
+    const fmtLBP = (n)=>`${Math.round(n||0).toLocaleString('en-US')} LBP`;
+    const todayKey = ()=> new Date().toISOString().slice(0,10); // YYYY-MM-DD
+    const monthKey = (d)=> d.slice(0,7); // YYYY-MM
+    const yearKey = (d)=> d.slice(0,4); // YYYY
+    const simpleHash = (s)=>{ let h=5381; for(let i=0;i<s.length;i++){ h=((h<<5)+h)+s.charCodeAt(i); h|=0; } return (h>>>0).toString(16).padStart(8,'0'); };
+
+    const db = {
+      read(k,def){ try{ return JSON.parse(localStorage.getItem(k)) ?? def }catch{ return def }},
+      write(k,v){ localStorage.setItem(k,JSON.stringify(v)); }
+    }
+
+    const state = {
+      currency: localStorage.getItem('currency') || 'USD',
+      fx: Number(localStorage.getItem('fx')||90000), // default example
+      clients: db.read('clients',[]),
+      items: db.read('items',[]),
+      packages: db.read('packages',[]),
+      sales: db.read('sales',[]), // {date, time, type:'item'|'package', name, qty, amountUSD}
+      subs: db.read('subs',[]),   // {clientId, packageId, start, end}
+      attendance: db.read('attendance',{}), // { 'YYYY-MM-DD': [clientId,...] }
+      gymSheet: db.read('gymSheet',{}), // { 'YYYY-MM-DD': [clientId,...] }
+      auth: db.read('auth',{passHash:''}) // {passHash}
+    }
+
+    function persistAll(){
+      db.write('clients',state.clients);
+      db.write('items',state.items);
+      db.write('packages',state.packages);
+      db.write('sales',state.sales);
+      db.write('subs',state.subs);
+      db.write('attendance',state.attendance);
+      db.write('gymSheet',state.gymSheet);
+      db.write('auth',state.auth);
+      localStorage.setItem('currency',state.currency);
+      localStorage.setItem('fx',String(state.fx));
+    }
+
+    // ---------- Auth ----------
+    function showLogin(){ const ls=$('#loginScreen'); const lay=$('.layout'); if(ls&&lay){ lay.classList.add('hidden'); ls.classList.remove('hidden'); } document.body.classList.remove('drawer-open'); const ov=$('#overlay'); if(ov) ov.classList.add('hidden'); }
+    function hideLogin(){ const ls=$('#loginScreen'); const lay=$('.layout'); if(ls&&lay){ ls.classList.add('hidden'); lay.classList.remove('hidden'); } }
+    function initAuthUI(){
+      const hasPass = !!(state.auth && state.auth.passHash);
+      const setup=$('#loginSetup'), form=$('#loginForm'), ttl=$('#loginTitle');
+      if(!setup||!form||!ttl) return;
+      if(hasPass){
+        ttl.textContent='AB System Login'; setup.classList.add('hidden'); form.classList.remove('hidden');
+        const loginBtn=$('#loginBtn'); if(loginBtn){ loginBtn.onclick=()=>{ const p=($('#loginPass').value||''); if(simpleHash(p)===state.auth.passHash){ localStorage.setItem('sessionActive','1'); hideLogin(); renderAll(); } else alert('Wrong password'); } }
+        const input=$('#loginPass'); if(input){ input.onkeydown=(e)=>{ if(e.key==='Enter'){ const b=$('#loginBtn'); if(b) b.click(); } } }
+      } else {
+        ttl.textContent='Set Admin Password'; form.classList.add('hidden'); setup.classList.remove('hidden');
+        const setBtn=$('#setPassBtn'); if(setBtn){ setBtn.onclick=()=>{ const p1=($('#newPass').value||''); const p2=($('#confirmPass').value||''); if(p1.length<4) return alert('Minimum 4 characters'); if(p1!==p2) return alert('Passwords do not match'); state.auth={passHash:simpleHash(p1)}; persistAll(); localStorage.setItem('sessionActive','1'); hideLogin(); renderAll(); } }
+        ['newPass','confirmPass'].forEach(id=>{ const el=$('#'+id); if(el){ el.onkeydown=(e)=>{ if(e.key==='Enter'){ const b=$('#setPassBtn'); if(b) b.click(); } } } });
+      }
+      const logout=$('#logoutBtn'); if(logout){ logout.onclick=()=>{ localStorage.removeItem('sessionActive'); showLogin(); initAuthUI(); } }
+    }
+
+    // ---------- Navigation ----------
+    $$('.nav button').forEach(btn=>btn.addEventListener('click',()=>{
+      $$('.nav button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const view = btn.dataset.view;
+      $$('main > section').forEach(s=>s.classList.add('hidden'));
+      $('#view-'+view).classList.remove('hidden');
+      // Close mobile drawer upon navigation
+      document.body.classList.remove('drawer-open');
+      const ov=$('#overlay'); if(ov) ov.classList.add('hidden');
+      renderAll();
+    }))
+
+    // ---------- Topbar ----------
+    function refreshDate(){
+      const d = new Date();
+      $('#todayLabel').textContent = d.toLocaleDateString('en-US',{weekday:'long', year:'numeric', month:'long', day:'numeric'});
+      $('#todayName').textContent = `Today's Page: ${todayKey()}`;
+    }
+
+    function setCurrency(cur){ state.currency=cur; localStorage.setItem('currency',cur); renderAll(); }
+    $('#usdBtn').onclick=()=>setCurrency('USD');
+    $('#lbpBtn').onclick=()=>setCurrency('LBP');
+
+    $('#fxInput').value = state.fx;
+    $('#fxNow').textContent = state.fx.toLocaleString('en-US');
+    $('#saveFx').onclick=()=>{ const v = Number($('#fxInput').value)||state.fx; state.fx=v; localStorage.setItem('fx',String(v)); renderDashboard(); renderReports(); }
+    // Mobile nav toggle
+    const navBtn = $('#navToggle'); const overlay = $('#overlay');
+    if(navBtn){ navBtn.onclick=()=>{ document.body.classList.toggle('drawer-open'); if(overlay){ overlay.classList.toggle('hidden', !document.body.classList.contains('drawer-open')); } } }
+    if(overlay){ overlay.onclick=()=>{ document.body.classList.remove('drawer-open'); overlay.classList.add('hidden'); } }
+
+    // ---------- Clients ----------
+    function addClient(first,last,phone){
+      const id = crypto.randomUUID();
+      state.clients.push({id,first,last,phone});
+      persistAll(); renderClients(); syncClientSelectors();
+    }
+
+    $('#addClientBtn').onclick=()=>{
+      const f=$('#cFirst').value.trim(), l=$('#cLast').value.trim(), p=$('#cPhone').value.trim();
+      if(!f || !l || !p) return alert('Please fill all fields');
+      addClient(f,l,p);
+      $('#cFirst').value=$('#cLast').value=$('#cPhone').value='';
+    }
+
+    $('#clientSearch').addEventListener('input',renderClients);
+
+    function renderClients(){
+      $('#clientsTotal').textContent = state.clients.length;
+      const q = $('#clientSearch').value.trim().toLowerCase();
+      const tbody = $('#clientsBody'); tbody.innerHTML='';
+      const subsMap = new Map(state.subs.map(s=>[s.clientId,s]));
+      state.clients
+        .filter(c=>{
+          if(!q) return true;
+          return (`${c.first} ${c.last}`.toLowerCase().includes(q) || (c.phone||'').includes(q));
+        })
+        .forEach((c,i)=>{
+          const tr=document.createElement('tr');
+          const sub=subsMap.get(c.id);
+          const end=sub? sub.end : null;
+          const expired = end && (new Date(end) < new Date());
+          tr.innerHTML = `<td>${i+1}</td>
+            <td>${c.first} ${c.last}</td>
+            <td class="mono">${c.phone||''}</td>
+            <td>${end? end: '—'}</td>
+            <td><span class="tag ${expired?'status-expired':'status-ok'}">${end? (expired?'Expired':'Active'):'<span style="color:red;">No Plan</span>'}</span></td>`;
+          tbody.appendChild(tr);
+        })
+    }
+
+    // ---------- Gym ----------
+    // Persisted daily selection list for the Subscriptions table
+    function addToGymSheet(clientId){
+      const key = todayKey();
+      if(!state.gymSheet[key]) state.gymSheet[key] = [];
+      if(!state.gymSheet[key].includes(clientId)){
+        state.gymSheet[key].push(clientId);
+        persistAll();
+      }
+    }
+    function removeFromGymSheet(clientId){
+      const key = todayKey();
+      if(!state.gymSheet[key]) return;
+      state.gymSheet[key] = state.gymSheet[key].filter(id=>id!==clientId);
+      persistAll();
+    }
+    // Function to append a client's subscription(s) to the table (do not clear prior rows)
+    function selectClientSubscription(clientId) {
+        const tbody = $('#subsBody');
+        // Remove placeholder row if present
+        const ph = tbody.querySelector('tr[data-placeholder="1"]');
+        if (ph) ph.remove();
+        
+        // Update the header with client name (last selected)
+        const client = state.clients.find(c => c.id === clientId);
+        if (client) {
+            $('#searchedClientName').textContent = `- ${client.first} ${client.last}`;
+        } else {
+            $('#searchedClientName').textContent = '';
+        }
+        
+        // Find all subscriptions for this client
+        const clientSubs = state.subs.filter(sub => sub.clientId === clientId);
+        
+        // Helper: compute next sequence number based on current table length
+        const nextIndex = () => (tbody.querySelectorAll('tr').length + 1);
+        const nowTime = () => new Date().toLocaleTimeString();
+        
+        if (clientSubs.length === 0) {
+            // Append a No Plan row once per client
+            const existing = tbody.querySelector(`tr[data-subkey="no-sub-${clientId}"]`);
+            if (!existing) {
+                const tr = document.createElement('tr');
+                tr.setAttribute('data-subkey', `no-sub-${clientId}`);
+                tr.innerHTML = `<td>${nextIndex()}</td><td class="mono">${nowTime()}</td><td>${client.first} ${client.last}</td><td>—</td><td>—</td><td>—</td><td><span class="tag status-no-plan">No Plan</span></td><td><button class="btn warn" data-remove="no-sub-${clientId}">✖</button></td>`;
+                tbody.appendChild(tr);
+                // wire remove action
+                const btn = tr.querySelector('button[data-remove]');
+                if (btn) {
+                  btn.onclick = () => {
+                    removeFromGymSheet(clientId);
+                    tr.remove();
+                    renumberSubsRows();
+                  }
+                }
+            }
+            return;
+        }
+        
+        // Append each subscription if not already listed
+        clientSubs.forEach((sub) => {
+            const cInfo = state.clients.find(c => c.id === sub.clientId) || { first: 'Unknown', last: '' };
+            const pkg = state.packages.find(p => p.id === sub.packageId) || { name: 'Unknown Package' };
+            const expired = new Date(sub.end) < new Date();
+            const subKey = `${sub.clientId}-${sub.packageId}-${sub.start}-${sub.end}`;
+            if (tbody.querySelector(`tr[data-subkey="${subKey}"]`)) return; // avoid duplicates
+            const tr = document.createElement('tr');
+            tr.setAttribute('data-subkey', subKey);
+            tr.innerHTML = `<td>${nextIndex()}</td><td class="mono">${nowTime()}</td><td>${cInfo.first} ${cInfo.last}</td><td>${pkg.name}</td><td>${sub.start}</td><td>${sub.end}</td><td><span class="tag ${expired ? 'status-expired' : 'status-ok'}">${expired ? 'Expired' : 'Active'}</span></td><td><button class="btn warn" data-remove="${subKey}" data-client="${sub.clientId}">✖</button></td>`;
+            tbody.appendChild(tr);
+            // wire remove action
+            const btn = tr.querySelector('button[data-remove]');
+            if (btn) {
+              btn.onclick = () => {
+                const cid = btn.getAttribute('data-client') || sub.clientId;
+                removeFromGymSheet(cid);
+                tr.remove();
+                renumberSubsRows();
+              }
+            }
+        });
+    }
+
+    // Renumber the subscriptions table rows after add/remove
+    function renumberSubsRows(){
+      const tbody = $('#subsBody');
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+      if(rows.length === 0){
+        const tr = document.createElement('tr');
+        tr.setAttribute('data-placeholder','1');
+        tr.innerHTML = `<td>1</td><td class="mono">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td><span class="tag status-no-plan">—</span></td><td></td>`;
+        tbody.appendChild(tr);
+        return;
+      }
+      rows.forEach((tr, idx) => {
+        const firstCell = tr.querySelector('td');
+        if (firstCell) firstCell.textContent = String(idx + 1);
+      });
+    }
+
+    // Helper to fill quick package selector
+    function syncQuickPackageSelector(){
+      const el = $('#quickPackageSelect'); if(!el) return;
+      el.innerHTML = `<option value="">Select package</option>`+
+        state.packages.map(p=>`<option value="${p.id}">${p.name} (${p.price} ${p.currency})</option>`).join('');
+    }
+
+    // Show selected client details in the box below Gym
+    function showClientDetails(clientId){
+      const client = state.clients.find(c=>c.id===clientId); if(!client) return;
+      const sub = state.subs.find(s=>s.clientId===clientId) || null;
+      const pkg = sub? state.packages.find(p=>p.id===sub.packageId) : null;
+      const detailsCard = $('#clientDetailsCard'); const details = $('#clientDetailsContent'); const assignSec = $('#packageAssignSection');
+      let statusText='No Plan', statusClass='status-no-plan';
+      if(sub){ const expired = new Date(sub.end) < new Date(); statusText = expired? 'Expired' : 'Active'; statusClass = expired? 'status-expired' : 'status-ok'; }
+      details.innerHTML = `
+        <div style="margin-bottom:6px"><strong>Name:</strong> ${client.first} ${client.last} <span class="mono" style="margin-left:8px; color:#9aa6bd;">${client.phone||''}</span></div>
+        <div style="margin-bottom:6px"><strong>Package:</strong> ${pkg? pkg.name : '—'}</div>
+        <div style="margin-bottom:6px"><strong>Start:</strong> ${sub? sub.start : '—'}</div>
+        <div style="margin-bottom:6px"><strong>End:</strong> ${sub? sub.end : '—'}</div>
+        <div style="margin-bottom:6px"><strong>Status:</strong> <span class="tag ${statusClass}">${statusText}</span></div>
+      `;
+      if(!sub || new Date(sub.end) < new Date()){
+        assignSec.style.display='block';
+        syncQuickPackageSelector();
+        $('#quickAssignBtn').onclick=()=>assignQuickPackage(clientId);
+      } else {
+        assignSec.style.display='none';
+      }
+      // Show refund button if there is a subscription (active or expired)
+      const refundSec = $('#refundSection');
+      if(refundSec){
+        if(sub){
+          refundSec.style.display='block';
+          const b = $('#refundActiveBtn'); if(b){ b.onclick = ()=> refundClientSubscription(clientId); }
+        } else {
+          refundSec.style.display='none';
+        }
+      }
+      detailsCard.style.display='block';
+    }
+
+    // Assign 30 days quickly from details box
+    function assignQuickPackage(clientId){
+      const sel = $('#quickPackageSelect'); if(!sel) return; const packageId = sel.value; if(!packageId) return alert('Select package');
+      const start = todayKey(); const endDate = new Date(start); endDate.setDate(endDate.getDate()+30); const end = endDate.toISOString().slice(0,10);
+      const idx = state.subs.findIndex(s=>s.clientId===clientId); if(idx>=0) state.subs.splice(idx,1);
+      state.subs.push({clientId, packageId, start, end});
+      const pack = state.packages.find(p=>p.id===packageId);
+      const amountUSD = pack.currency==='USD'? Number(pack.price) : Number(pack.price)/state.fx;
+      state.sales.push({date:todayKey(), time:new Date().toLocaleTimeString(), type:'package', name:pack.name, qty:1, amountUSD});
+      persistAll(); renderClients(); renderReports(); renderDashboard();
+      showClientDetails(clientId); // refresh
+    }
+
+    // Refund helper used by Gym details
+    function refundClientSubscription(clientId){
+      const subIdx = state.subs.findIndex(s=>s.clientId===clientId);
+      if(subIdx<0) return alert('No subscription to refund');
+      const sub = state.subs[subIdx];
+      const pack = state.packages.find(p=>p.id===sub.packageId) || null;
+      const client = state.clients.find(c=>c.id===clientId) || {first:'',last:''};
+      const name = pack? pack.name : 'Package Refund';
+      let amountUSD = 0;
+      if(pack){ amountUSD = pack.currency==='USD' ? Number(pack.price||0) : Number(pack.price||0)/state.fx; }
+      else { const v = prompt('Enter refund amount in USD','0'); amountUSD = Number(v||0); }
+      if(!confirm(`Refund ${name} for ${client.first} ${client.last}?`)) return;
+      state.subs.splice(subIdx,1);
+      state.sales.push({date:todayKey(), time:new Date().toLocaleTimeString(), type:'package', name, qty:-1, amountUSD: -Math.abs(Number(amountUSD||0))});
+      persistAll();
+      renderClients(); renderGym(); renderDashboard(); renderReports();
+      showClientDetails(clientId);
+      alert('Refund completed');
+    }
+
+    // Handle attendance search input
+    $('#attendClientSearch').addEventListener('input', (e) => {
+        const query = e.target.value.trim().toLowerCase();
+        const resultsContainer = $('#attendClientSearchResults');
+        resultsContainer.innerHTML = '';
+        
+        if (!query) {
+            $('#selectedAttendClientId').value = '';
+            // Do not reset the subscriptions list when clearing the search
+            resultsContainer.innerHTML = '';
+            return;
+        }
+
+        const filteredClients = state.clients.filter(c => 
+            (`${c.first} ${c.last}`.toLowerCase().includes(query) || (c.phone || '').includes(query))
+        );
+
+        filteredClients.slice(0, 5).forEach(client => {
+            const div = document.createElement('div');
+            div.style.padding = '8px';
+            div.style.cursor = 'pointer';
+            div.textContent = `${client.first} ${client.last} (${client.phone || 'No phone'})`;
+            div.onmouseover = () => div.style.background = '#172038';
+            div.onmouseout = () => div.style.background = 'transparent';
+            div.onclick = () => {
+                $('#selectedAttendClientId').value = client.id;
+                $('#attendClientSearch').value = `${client.first} ${client.last}`;
+                resultsContainer.innerHTML = '';
+                addToGymSheet(client.id);
+                selectClientSubscription(client.id);
+                showClientDetails(client.id);
+            };
+            resultsContainer.appendChild(div);
+        });
+    });
+
+    $('#gymClientSearch').addEventListener('input', (e) => {
+        const query = e.target.value.trim().toLowerCase();
+        const resultsContainer = $('#gymClientSearchResults');
+        resultsContainer.innerHTML = '';
+        if (!query) return;
+
+        const filteredClients = state.clients.filter(c => 
+            (`${c.first} ${c.last}`.toLowerCase().includes(query) || (c.phone || '').includes(query))
+        );
+
+        filteredClients.slice(0, 5).forEach(client => {
+            const div = document.createElement('div');
+            div.style.padding = '8px';
+            div.style.cursor = 'pointer';
+            div.textContent = `${client.first} ${client.last}`;
+            div.onmouseover = () => div.style.background = '#172038';
+            div.onmouseout = () => div.style.background = 'transparent';
+            div.onclick = () => {
+                $('#selectedGymClientId').value = client.id;
+                $('#gymClientSearch').value = `${client.first} ${client.last}`;
+                resultsContainer.innerHTML = '';
+                addToGymSheet(client.id);
+                selectClientSubscription(client.id);
+                showClientDetails(client.id);
+            };
+            resultsContainer.appendChild(div);
+        });
+    });
+    function syncPackageSelector(){
+      $('#gymPackage').innerHTML = `<option value="">Select package</option>`+
+        state.packages.map(p=>`<option value="${p.id}">${p.name} (${p.price} ${p.currency})</option>`).join('');
+    }
+
+    $('#assignPackBtn').onclick=()=>{
+      const cid = $('#selectedGymClientId').value, pid = $('#gymPackage').value;
+      if(!cid||!pid) return alert('Choose client and package');
+      const start = todayKey();
+      const endDate = new Date(start); endDate.setDate(endDate.getDate()+30);
+      const end = endDate.toISOString().slice(0,10);
+      // save subscription (one per client, replace if exists)
+      const existingIdx = state.subs.findIndex(s=>s.clientId===cid);
+      if(existingIdx>=0) state.subs.splice(existingIdx,1);
+      state.subs.push({clientId:cid, packageId:pid, start, end});
+
+      // add sale for package (convert to USD amount)
+      const pack = state.packages.find(p=>p.id===pid);
+      const amountUSD = pack.currency==='USD' ? Number(pack.price) : Number(pack.price)/state.fx;
+      state.sales.push({date:todayKey(), time:new Date().toLocaleTimeString(), type:'package', name:pack.name, qty:1, amountUSD});
+
+      persistAll(); renderGym(); renderDashboard(); renderReports(); renderClients();
+    }
+
+    // Mark Enter button removed entirely
+
+    function renderGym(){
+      syncPackageSelector();
+      const tbody = $('#subsBody');
+      if (tbody) tbody.innerHTML = '';
+      $('#searchedClientName').textContent = '';
+      const key = todayKey();
+      const ids = state.gymSheet[key] || [];
+      if(!ids.length){
+        if(tbody){
+          const tr = document.createElement('tr');
+          tr.setAttribute('data-placeholder','1');
+          tr.innerHTML = `<td>1</td><td class="mono">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td><span class="tag status-no-plan">—</span></td><td></td>`;
+          tbody.appendChild(tr);
+        }
+        return;
+      }
+      ids.forEach(cid => selectClientSubscription(cid));
+    }
+
+    // ---------- POS ----------
+    function syncPosItems(){
+      $('#posItem').innerHTML = state.items.map(i=>`<option value="${i.id}">${i.name}</option>`).join('');
+      updateStockView();
+    }
+    function updateStockView(){
+      const id = $('#posItem').value; const it = state.items.find(x=>x.id===id); $('#stockView').textContent = it? it.stock : '—';
+    }
+    $('#posItem').addEventListener('change',updateStockView);
+
+    let refundMode=false;
+    const cart=[]; // {id,name,qty,unitUSD}
+    function renderCart(){
+      const tbody=$('#cartBody'); tbody.innerHTML='';
+      cart.forEach((l,idx)=>{
+        const tr=document.createElement('tr');
+        const isRefund = !!l.refund;
+        const unitDisp = fmtLBP(l.unitUSD*state.fx);
+        const totalLBP = l.unitUSD*l.qty*state.fx;
+        const totalDisp = isRefund ? `-${fmtLBP(totalLBP)}` : fmtLBP(totalLBP);
+        const qtyDisp = isRefund ? `-${l.qty}` : String(l.qty);
+        tr.innerHTML = `<td>${l.name}</td><td>${qtyDisp}</td><td>${unitDisp}</td><td>${totalDisp}</td><td><button class="btn warn" data-i="${idx}">✖</button></td>`;
+        tbody.appendChild(tr);
+      })
+      tbody.querySelectorAll('button').forEach(b=>b.onclick=()=>{ cart.splice(Number(b.dataset.i),1); renderCart(); })
+      const totalUSD = cart.reduce((s,l)=> s + (l.unitUSD*l.qty*(l.refund? -1:1)), 0);
+      $('#cartTotal').textContent = fmtLBP(totalUSD*state.fx);
+    }
+
+    function updateRefundButton(){
+      const btn = $('#refundToggle'); if(!btn) return;
+      btn.textContent = refundMode ? 'Refund: ON' : 'Refund: OFF';
+      btn.classList.toggle('warn', refundMode);
+      btn.classList.toggle('ghost', !refundMode);
+    }
+
+    $('#sellBtn').onclick=()=>{
+      const id=$('#posItem').value; const qty=Math.max(1,Number($('#posQty').value||1));
+      const it = state.items.find(x=>x.id===id); if(!it) return;
+      if(!refundMode && it.stock < qty) return alert('Not enough stock');
+      cart.push({id:it.id,name:it.name,qty,unitUSD:Number(it.priceUSD), refund: refundMode});
+      renderCart();
+    }
+
+    $('#checkoutBtn').onclick=()=>{
+      if(!cart.length) return alert('Cart empty');
+      // reduce stock + record each line as a sale entry
+      const t = new Date();
+      cart.forEach(l=>{
+        const it = state.items.find(x=>x.id===l.id); if(!it) return;
+        if(l.refund){
+          it.stock += l.qty;
+          state.sales.push({date:todayKey(), time:t.toLocaleTimeString(), type:'item', name:l.name, qty:-l.qty, amountUSD: -(l.unitUSD*l.qty)});
+        } else {
+          it.stock -= l.qty;
+          state.sales.push({date:todayKey(), time:t.toLocaleTimeString(), type:'item', name:l.name, qty:l.qty, amountUSD: l.unitUSD*l.qty});
+        }
+      })
+      cart.splice(0,cart.length);
+      persistAll(); renderCart(); renderPos(); renderDashboard(); renderReports();
+      alert('Checked out!');
+    }
+
+    function renderPos(){ syncPosItems(); renderCart(); updateRefundButton(); }
+
+    $('#refundToggle').onclick = ()=>{ refundMode = !refundMode; updateRefundButton(); }
+
+    // ---------- Reports & Dashboard ----------
+    function computeTotals(){
+      const daily = {}, dailyPos = {}, dailyPackage = {};
+      state.sales.forEach(s=>{
+        const usd = Number(s.amountUSD||0);
+        daily[s.date] = (daily[s.date]||0) + usd;
+        if(s.type === 'item'){
+          dailyPos[s.date] = (dailyPos[s.date]||0) + usd;
+        } else if (s.type === 'package'){
+          dailyPackage[s.date] = (dailyPackage[s.date]||0) + usd;
+        }
+      })
+      const today = daily[todayKey()]||0;
+      const todayPos = dailyPos[todayKey()]||0;
+      const todayPackage = dailyPackage[todayKey()]||0;
+      const m={}, y={};
+      Object.entries(daily).forEach(([d,usd])=>{
+        m[monthKey(d)] = (m[monthKey(d)]||0) + usd;
+        y[yearKey(d)] = (y[yearKey(d)]||0) + usd;
+      })
+      return {daily, monthly:m, yearly:y, todayUSD:today, todayPosUSD:todayPos, todayPackageUSD:todayPackage};
+    }
+
+    function renderDashboard(){
+      const {todayPosUSD, todayPackageUSD} = computeTotals();
+      $('#dashPackageUSD').textContent = fmtUSD(todayPackageUSD);
+      $('#dashPosLBP').textContent = fmtLBP(todayPosUSD*state.fx);
+      $('#fxNow').textContent = state.fx.toLocaleString('en-US');
+
+      // today table
+      const tbody = $('#todaySalesBody'); tbody.innerHTML='';
+      state.sales.filter(s=>s.date===todayKey()).slice(-20).reverse().forEach((s,i)=>{
+        const tr=document.createElement('tr');
+        const amountDisplay = s.type === 'item' ? fmtLBP(s.amountUSD * state.fx) : fmtUSD(s.amountUSD);
+        tr.innerHTML = `<td>${i+1}</td><td>${s.type}</td><td>${s.name}</td><td>${s.qty}</td><td>${amountDisplay}</td><td>${s.time}</td>`;
+        tbody.appendChild(tr);
+      })
+    }
+
+    function renderReports(){
+      const {daily,monthly,yearly} = computeTotals();
+      const dBody=$('#repDaily'); dBody.innerHTML='';
+      Object.entries(daily).sort().forEach(([d,usd])=>{
+        const tr=document.createElement('tr'); tr.innerHTML=`<td>${d}</td><td>${fmtUSD(usd)}</td><td>${fmtLBP(usd*state.fx)}</td>`; dBody.appendChild(tr);
+      })
+      const mBody=$('#repMonthly'); mBody.innerHTML='';
+      Object.entries(monthly).sort().forEach(([m,usd])=>{
+        const tr=document.createElement('tr'); tr.innerHTML=`<td>${m}</td><td>${fmtUSD(usd)}</td><td>${fmtLBP(usd*state.fx)}</td>`; mBody.appendChild(tr);
+      })
+      const yBody=$('#repYearly'); yBody.innerHTML='';
+      Object.entries(yearly).sort().forEach(([y,usd])=>{
+        const tr=document.createElement('tr'); tr.innerHTML=`<td>${y}</td><td>${fmtUSD(usd)}</td><td>${fmtLBP(usd*state.fx)}</td>`; yBody.appendChild(tr);
+      })
+    }
+
+    // ---------- Settings ----------
+    function addItem(name, priceUSD, stock){
+      state.items.push({id:crypto.randomUUID(), name, priceUSD:Number(priceUSD||0), stock:Number(stock||0)});
+      persistAll(); renderSettings(); renderPos();
+    }
+    function removeItem(id){ state.items = state.items.filter(i=>i.id!==id); persistAll(); renderSettings(); renderPos(); }
+
+    function addPackage(name, price, currency, start, end){
+      state.packages.push({id:crypto.randomUUID(), name, price:Number(price||0), currency, start:start||'', end:end||''});
+      persistAll(); renderSettings(); syncPackageSelector();
+    }
+    function removePackage(id){ state.packages = state.packages.filter(p=>p.id!==id); persistAll(); renderSettings(); syncPackageSelector(); }
+
+    $('#addItemBtn').onclick=()=>{
+      const n=$('#itemName').value.trim(); const pLBP=Number($('#itemPriceLBP').value||0); const s=Number($('#itemStock').value||0);
+      const pUSD = pLBP / state.fx;
+      addItem(n,pUSD,s); $('#itemName').value=''; $('#itemPriceLBP').value=''; $('#itemStock').value='';
+    }
+    $('#addPackBtn').onclick=()=>{
+      const n=$('#packName').value.trim(); const pr=Number($('#packPrice').value||0); const cur=$('#packCurrency').value;
+      const st=$('#packStart').value; const en=$('#packEnd').value;
+      if(!n) return alert('Package name required');
+      addPackage(n,pr,cur,st,en); $('#packName').value=$('#packPrice').value='';
+    }
+
+    // ---------- Settings: Refund Subscription (Search UI) ----------
+    function updateRefundStatusById(clientId){
+      const status = $('#refundStatus'); const btn = $('#refundDoBtn');
+      if(!status || !btn){ return; }
+      btn.disabled = true;
+      if(!clientId){ status.textContent = 'Search and select a client to refund.'; return; }
+      const client = state.clients.find(c=>c.id===clientId);
+      const sub = state.subs.find(s=>s.clientId===clientId) || null;
+      if(!client){ status.textContent = 'Client not found.'; return; }
+      if(!sub){ status.textContent = `${client.first} ${client.last}: No subscription.`; return; }
+      const pack = state.packages.find(p=>p.id===sub.packageId) || null;
+      const expired = new Date(sub.end) < new Date();
+      status.textContent = `${client.first} ${client.last}: ${(pack?pack.name:'Unknown Package')} | ${sub.start} → ${sub.end} | ${expired? 'Expired':'Active'}`;
+      btn.disabled = false; // allow refund even if expired
+    }
+
+    function initRefundSearch(){
+      const input = $('#refundClientSearch'); const results = $('#refundClientSearchResults');
+      const hidden = $('#selectedRefundClientId'); const btn = $('#refundDoBtn');
+      const status = $('#refundStatus');
+      if(!input || !results || !hidden){ return; }
+      if(status) status.textContent = 'Search and select a client to refund.';
+      if(btn) btn.disabled = true;
+      input.oninput = (e)=>{
+        const q = (e.target.value||'').trim().toLowerCase();
+        results.innerHTML = '';
+        if(!q){ hidden.value=''; updateRefundStatusById(''); return; }
+        const list = state.clients.filter(c=> (`${c.first} ${c.last}`.toLowerCase().includes(q) || (c.phone||'').includes(q)) ).slice(0,8);
+        list.forEach(c=>{
+          const div = document.createElement('div');
+          div.style.padding='8px'; div.style.cursor='pointer';
+          div.textContent = `${c.first} ${c.last} (${c.phone||'No phone'})`;
+          div.onmouseover=()=>div.style.background='#172038';
+          div.onmouseout=()=>div.style.background='transparent';
+          div.onclick=()=>{
+            hidden.value = c.id;
+            input.value = `${c.first} ${c.last}`;
+            results.innerHTML = '';
+            updateRefundStatusById(c.id);
+          };
+          results.appendChild(div);
+        })
+      }
+      if(btn){ btn.onclick = ()=>{ const cid = hidden.value; if(!cid) return alert('Choose client'); refundClientSubscription(cid); } }
+    }
+
+    function renderSettings(){
+      // Items table
+      const tbody=$('#itemsBody'); tbody.innerHTML='';
+      state.items.forEach((it,i)=>{
+        const tr=document.createElement('tr');
+        tr.innerHTML=`<td>${i+1}</td><td>${it.name}</td><td>${fmtLBP(it.priceUSD * state.fx)}</td><td>${it.stock}</td><td><button class='btn warn' data-id='${it.id}'>Delete</button></td>`;
+        tbody.appendChild(tr);
+      })
+      tbody.querySelectorAll('button').forEach(b=>b.onclick=()=>removeItem(b.dataset.id));
+
+      // Packages table
+      const pbody=$('#packsBody'); pbody.innerHTML='';
+      state.packages.forEach((p,i)=>{
+        const tr=document.createElement('tr');
+        tr.innerHTML=`<td>${i+1}</td><td>${p.name}</td><td class='mono'>${p.price}</td><td>${p.currency}</td><td>${p.start||'—'}</td><td>${p.end||'—'}</td><td><button class='btn warn' data-id='${p.id}'>Delete</button></td>`;
+        pbody.appendChild(tr);
+      })
+      pbody.querySelectorAll('button').forEach(b=>b.onclick=()=>removePackage(b.dataset.id));
+      // refund search
+      initRefundSearch();
+    }
+
+    // ---------- Render All ----------
+    function renderAll(){
+      refreshDate();
+      // currency buttons state
+      $('#usdBtn').classList.toggle('primary',state.currency==='USD');
+      $('#lbpBtn').classList.toggle('primary',state.currency==='LBP');
+      renderDashboard();
+      renderClients();
+      renderGym();
+      renderPos();
+      renderReports();
+      renderSettings();
+    }
+
+    // Seed demo data if empty
+    if(!state.items.length){
+      state.items=[
+        {id:crypto.randomUUID(), name:'Water 0.5L', priceUSD:0.5, stock:50},
+        {id:crypto.randomUUID(), name:'Water 1.5L', priceUSD:1.0, stock:40},
+        {id:crypto.randomUUID(), name:'Protein Bar', priceUSD:2.5, stock:30}
+      ];
+    }
+    if(!state.packages.length){
+      state.packages=[
+        {id:crypto.randomUUID(), name:'Gym Monthly', price:10, currency:'USD', start:'', end:''}
+      ];
+    }
+
+    persistAll();
+    initAuthUI();
+    if(localStorage.getItem('sessionActive')==='1'){ hideLogin(); renderAll(); } else { showLogin(); }
+  </script>
+</body>
+</html>
